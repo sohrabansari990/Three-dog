@@ -1,20 +1,40 @@
-import React from "react";
+import React, { useEffect } from "react";
+import * as THREE from 'three'
 import { Canvas, useThree } from "@react-three/fiber";
-import { OrbitControls, useGLTF } from "@react-three/drei";
-
-
-// https://dogstudio.co/
+import { OrbitControls, useGLTF, useTexture } from "@react-three/drei";
+import { normalFlat, normalMap } from "three/tsl";
 
 const Hero = () => {
-    useThree(({ camera, scene, gl }) => {
-      console.log(camera.position);
-    });
+    const model = useGLTF("/model/dog.drc.glb");
+    const { camera, scene, gl } = useThree();
+    
+    useEffect(() => {
+        camera.position.z = 0.5;
+        // camera.position.y = 2
+        console.log("Camera position:", camera.position);
+    }, [camera]);
+
+    const texture = useTexture({
+        normalMap: "/public/model/dog_normals.jpg"
+    })
+
+    texture.normalMap.flipY = false
+
+    model.scene.traverse((child)=>{
+        if(child.name.includes("DOG")){
+            // console.log(child)
+            child.material = new THREE.MeshStandardMaterial({
+                normalMap:texture.normalMap
+            }) 
+        }
+    })
+
+
+
   return (
     <>
-      <mesh>
-        <meshBasicMaterial color={0x00ff00} />
-        <boxGeometry args={[1, 1, 1]} />
-      </mesh>
+        <primitive object={model.scene} position={[0.18, -0.58, 0]} rotation={[0, Math.PI /5.3, 0]} />
+        <directionalLight position={[0, 5, 5]} color={0xFFFFFF} intensity={10} />
         <OrbitControls />
     </>
   );
