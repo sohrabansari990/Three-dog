@@ -11,22 +11,39 @@ const Hero = () => {
     useEffect(() => {
         camera.position.z = 0.5;
         // camera.position.y = 2
-        console.log("Camera position:", camera.position);
+        // console.log("Camera position:", camera.position);
     }, [camera]);
 
     const texture = useTexture({
-        normalMap: "/public/model/dog_normals.jpg"
+        normalMap: "/model/dog_normals.jpg",
+        sampleMatCap: "/matcap/mat-2.png",
+        eyeCat: "/matcap/mat-3.png"
     })
 
-    texture.normalMap.flipY = false
+    // console.log("here is the cap",texture.eyeCat)
 
+    texture.normalMap.flipY = false
+    // for coloring
+    texture.sampleMatCap.colorSpace = THREE.SRGBColorSpace
+
+    // loading texture and color
     model.scene.traverse((child)=>{
         if(child.name.includes("DOG")){
             // console.log(child)
-            child.material = new THREE.MeshStandardMaterial({
-                normalMap:texture.normalMap
+            // console.log(child.name)
+            child.material = new THREE.MeshMatcapMaterial({
+                normalMap:texture.normalMap,
+                matcap:texture.sampleMatCap
             }) 
-        }
+        } 
+        else if(child.name === 'DOGSTUDIO_RIGDOGSTUDIO_Reye' || child.name === 'DOGSTUDIO_RIGDOGSTUDIO_Leye'){
+        console.log("Eye found:", child.name)
+        child.material = new THREE.MeshMatcapMaterial({
+            matcap:texture.eyeCat
+        })
+    } 
+        
+            
     })
 
 
